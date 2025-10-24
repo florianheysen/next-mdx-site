@@ -1,6 +1,18 @@
 import React, { ComponentPropsWithoutRef } from 'react';
 import Link from 'next/link';
-import { highlight } from 'sugar-high';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { BackButton } from '@/components/ui/back-button';
+import { ImageZoom } from '@/components/ui/image-zoom';
+import BlogCodeBlock from './components/blogCodeBlock';
 
 type HeadingProps = ComponentPropsWithoutRef<'h1'>;
 type ParagraphProps = ComponentPropsWithoutRef<'p'>;
@@ -10,38 +22,43 @@ type AnchorProps = ComponentPropsWithoutRef<'a'>;
 type BlockquoteProps = ComponentPropsWithoutRef<'blockquote'>;
 
 const components = {
+  BackButton: ({ href, children }: { href?: string; children?: React.ReactNode }) => (
+    <BackButton href={href}>{children}</BackButton>
+  ),
   h1: (props: HeadingProps) => (
-    <h1 className="font-medium pt-12 mb-0" {...props} />
+    <h1 className="typography-h1 pt-12 mb-0 text-foreground" {...props} />
   ),
   h2: (props: HeadingProps) => (
     <h2
-      className="text-gray-800 dark:text-zinc-200 font-medium mt-8 mb-3"
+      className="typography-h2 text-foreground mt-8 mb-3"
       {...props}
     />
   ),
   h3: (props: HeadingProps) => (
     <h3
-      className="text-gray-800 dark:text-zinc-200 font-medium mt-8 mb-3"
+      className="typography-h3 text-foreground mt-8 mb-3"
       {...props}
     />
   ),
-  h4: (props: HeadingProps) => <h4 className="font-medium" {...props} />,
+  h4: (props: HeadingProps) => (
+    <h4 className="typography-h4 text-foreground" {...props} />
+  ),
   p: (props: ParagraphProps) => (
-    <p className="text-gray-800 dark:text-zinc-300 leading-snug" {...props} />
+    <p className="typography-p text-primary/90" {...props} />
   ),
   ol: (props: ListProps) => (
     <ol
-      className="text-gray-800 dark:text-zinc-300 list-decimal pl-5 space-y-2"
+      className="typography-list-ordered text-primary/90"
       {...props}
     />
   ),
   ul: (props: ListProps) => (
     <ul
-      className="text-gray-800 dark:text-zinc-300 list-disc pl-5 space-y-1"
+      className="typography-list text-primary/90"
       {...props}
     />
   ),
-  li: (props: ListItemProps) => <li className="pl-1" {...props} />,
+  li: (props: ListItemProps) => <li {...props} />,
   em: (props: ComponentPropsWithoutRef<'em'>) => (
     <em className="font-medium" {...props} />
   ),
@@ -49,63 +66,95 @@ const components = {
     <strong className="font-medium" {...props} />
   ),
   a: ({ href, children, ...props }: AnchorProps) => {
-    const className =
-      'text-blue-500 hover:text-blue-700 dark:text-gray-400 hover:dark:text-gray-300 dark:underline dark:underline-offset-2 dark:decoration-gray-800';
     if (href?.startsWith('/')) {
       return (
-        <Link href={href} className={className} {...props}>
-          {children}
-        </Link>
+        <Button asChild variant="link" className="h-auto p-0 font-normal text-md">
+          <Link href={href} {...props}>
+            {children}
+          </Link>
+        </Button>
       );
     }
     if (href?.startsWith('#')) {
       return (
-        <a href={href} className={className} {...props}>
-          {children}
-        </a>
+        <Button asChild variant="link" className="h-auto p-0 font-normal text-md">
+          <a href={href} {...props}>
+            {children}
+          </a>
+        </Button>
       );
     }
     return (
-      <a
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={className}
-        {...props}
-      >
-        {children}
-      </a>
+      <Button asChild variant="link" className="h-auto p-0 font-normal text-md">
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          {...props}
+        >
+          {children}
+        </a>
+      </Button>
     );
   },
-  code: ({ children, ...props }: ComponentPropsWithoutRef<'code'>) => {
-    const codeHTML = highlight(children as string);
-    return <code dangerouslySetInnerHTML={{ __html: codeHTML }} {...props} />;
+  code: ({ children, className, ...props }: ComponentPropsWithoutRef<'code'>) => {
+    // Check if this is a code block (has language class) or inline code
+    const isCodeBlock = className?.includes('language-');
+    
+    if (isCodeBlock) {
+      // Extract language and filename from className
+      // Handle both "language-javascript" and "language-javascript:filename.js" formats
+      const languageMatch = className?.match(/language-(\w+)(?::(.+))?/);
+      const language = languageMatch ? languageMatch[1] : 'text';
+      const filename = languageMatch && languageMatch[2] ? languageMatch[2] : undefined;
+      
+      return (
+        <BlogCodeBlock 
+          language={language}
+          filename={filename}
+          content={children as string}
+        />
+      );
+    }
+    
+    // For inline code, render as a badge component
+    return <Badge variant="secondary" asChild className="rounded px-1.5 py-0.5 text-sm font-mono" {...props}>{children}</Badge>;
   },
   Table: ({ data }: { data: { headers: string[]; rows: string[][] } }) => (
-    <table>
-      <thead>
-        <tr>
+    <Table>
+      <TableHeader>
+        <TableRow>
           {data.headers.map((header, index) => (
-            <th key={index}>{header}</th>
+            <TableHead key={index}>{header}</TableHead>
           ))}
-        </tr>
-      </thead>
-      <tbody>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
         {data.rows.map((row, index) => (
-          <tr key={index}>
+          <TableRow key={index}>
             {row.map((cell, cellIndex) => (
-              <td key={cellIndex}>{cell}</td>
+              <TableCell key={cellIndex}>{cell}</TableCell>
             ))}
-          </tr>
+          </TableRow>
         ))}
-      </tbody>
-    </table>
+      </TableBody>
+    </Table>
   ),
   blockquote: (props: BlockquoteProps) => (
     <blockquote
-      className="ml-[0.075em] border-l-3 border-gray-300 pl-4 text-gray-700 dark:border-zinc-600 dark:text-zinc-300"
+      className="typography-blockquote text-primary/90 border-border"
       {...props}
     />
+  ),
+  img: ({ src, alt, ...props }: ComponentPropsWithoutRef<'img'>) => (
+    <ImageZoom className='w-[120%] ml-[-10%]'>
+      <img
+        src={src || ''}
+        alt={alt || ''}
+        className="rounded-lg max-w-full h-auto"
+        {...props}
+      />
+    </ImageZoom>
   ),
 };
 

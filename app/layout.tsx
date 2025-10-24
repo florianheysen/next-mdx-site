@@ -1,8 +1,14 @@
 import './globals.css';
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { STIX_Two_Text } from 'next/font/google';
+import { Button } from '@/components/ui/button';
+import { ThemeProvider } from '@/components/theme-provider';
+import { ThemeToggle } from '@/components/theme-toggle';
 
-const inter = Inter({ subsets: ['latin'] });
+const stixTwoText = STIX_Two_Text({ 
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700']
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://your-site.netlify.app'),
@@ -22,14 +28,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.className}`}>
+    <html lang="en" className={`${stixTwoText.className}`} suppressHydrationWarning>
       <body className="antialiased tracking-tight">
-        <div className="min-h-screen flex flex-col justify-between pt-0 md:pt-8 p-8 dark:bg-zinc-950 bg-white text-gray-900 dark:text-zinc-200">
-          <main className="max-w-[60ch] mx-auto w-full space-y-6">
-            {children}
-          </main>
-          <Footer />
-        </div>
+        <ThemeProvider defaultTheme="system" storageKey="blog-theme">
+          <div className="min-h-screen flex flex-col justify-between pt-0 md:pt-8 p-8 bg-background text-foreground">
+            <main className="max-w-[750px] mx-auto w-full space-y-6">
+              {children}
+            </main>
+            <Footer />
+          </div>
+        </ThemeProvider>
       </body>
     </html>
   );
@@ -44,18 +52,24 @@ function Footer() {
 
   return (
     <footer className="mt-12 text-center">
-      <div className="flex justify-center space-x-4 tracking-tight">
+      <div className="flex justify-center items-center space-x-4 tracking-tight">
         {links.map((link) => (
-          <a
+          <Button
             key={link.name}
-            href={link.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-gray-400 dark:text-gray-500 hover:text-blue-500 transition-colors duration-200"
+            asChild
+            variant="link"
+            className="h-auto p-0 font-normal text-muted-foreground hover:text-primary transition-colors duration-200 text-lg"
           >
-            {link.name}
-          </a>
+            <a
+              href={link.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {link.name}
+            </a>
+          </Button>
         ))}
+        <ThemeToggle />
       </div>
     </footer>
   );
