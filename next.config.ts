@@ -1,0 +1,21 @@
+import type { NextConfig } from 'next';
+import createMDX from '@next/mdx';
+
+const nextConfig: NextConfig = {
+  pageExtensions: ['mdx', 'ts', 'tsx'],
+  output: 'export',
+  trailingSlash: true,
+  images: {
+    unoptimized: true
+  },
+  // Note: Using the Rust compiler means we cannot use
+  // rehype or remark plugins. If you need them, remove
+  // the `experimental.mdxRs` flag.
+  experimental: {
+    mdxRs: true
+  }
+};
+
+const withMDX = createMDX({});
+
+export default withMDX(nextConfig);

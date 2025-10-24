@@ -1,0 +1,5 @@
+# Netlify redirects file
+# This file should be in the public directory
+
+# Handle client-side routing for Next.js
+/*    /index.html   200
